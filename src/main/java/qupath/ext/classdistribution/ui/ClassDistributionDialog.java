@@ -36,7 +36,7 @@ import qupath.ext.classdistribution.core.ContributionCalculator;
 import qupath.ext.classdistribution.core.HighlightEvaluator;
 import qupath.ext.classdistribution.core.ProjectAnnotationCache;
 import qupath.ext.classdistribution.core.ProjectAnnotationCache.FilterSummary;
-import qupath.ext.classdistribution.preferences.CDPreferences;
+import qupath.ext.classdistribution.preferences.ClassDistributionPreferences;
 import qupath.fx.dialogs.Dialogs;
 import qupath.lib.gui.QuPathGUI;
 import qupath.lib.images.ImageData;
@@ -207,7 +207,7 @@ public final class ClassDistributionDialog {
         currentImageTabContent = buildCurrentImageTabContent();
 
         centreWrap.setPadding(new Insets(0, 12, 0, 12));
-        applyDisplayMode(CDPreferences.isSideBySide());
+        applyDisplayMode(ClassDistributionPreferences.isSideBySide());
         root.setCenter(centreWrap);
 
         VBox bottom = new VBox(8);
@@ -231,8 +231,8 @@ public final class ClassDistributionDialog {
         stage.setMinHeight(480);
 
         // Restore size + position from preferences.
-        double width = clampDimension(CDPreferences.getDialogWidth(), 420.0, 2400.0, 520.0);
-        double height = clampDimension(CDPreferences.getDialogHeight(), 480.0, 1800.0, 620.0);
+        double width = clampDimension(ClassDistributionPreferences.getDialogWidth(), 420.0, 2400.0, 520.0);
+        double height = clampDimension(ClassDistributionPreferences.getDialogHeight(), 480.0, 1800.0, 620.0);
         stage.setWidth(width);
         stage.setHeight(height);
         applyPersistedPosition();
@@ -266,7 +266,7 @@ public final class ClassDistributionDialog {
             if (newV == null) {
                 return;
             }
-            CDPreferences.setLastImageTypeFilter(newV.persistKey());
+            ClassDistributionPreferences.setLastImageTypeFilter(newV.persistKey());
             renderProjectChart();
         });
 
@@ -346,8 +346,8 @@ public final class ClassDistributionDialog {
     }
 
     private void applyPersistedPosition() {
-        double x = CDPreferences.getDialogX();
-        double y = CDPreferences.getDialogY();
+        double x = ClassDistributionPreferences.getDialogX();
+        double y = ClassDistributionPreferences.getDialogY();
         if (Double.isNaN(x) || Double.isNaN(y)) {
             return;
         }
@@ -518,10 +518,10 @@ public final class ClassDistributionDialog {
             projectListener = null;
         }
         // Persist position + size.
-        CDPreferences.setDialogX(stage.getX());
-        CDPreferences.setDialogY(stage.getY());
-        CDPreferences.setDialogWidth(stage.getWidth());
-        CDPreferences.setDialogHeight(stage.getHeight());
+        ClassDistributionPreferences.setDialogX(stage.getX());
+        ClassDistributionPreferences.setDialogY(stage.getY());
+        ClassDistributionPreferences.setDialogWidth(stage.getWidth());
+        ClassDistributionPreferences.setDialogHeight(stage.getHeight());
         // Clear singleton so a fresh instance opens next time.
         if (INSTANCE == this) {
             INSTANCE = null;
@@ -846,7 +846,7 @@ public final class ClassDistributionDialog {
      * </ol>
      */
     private void initialiseFilter() {
-        String persisted = CDPreferences.getLastImageTypeFilter();
+        String persisted = ClassDistributionPreferences.getLastImageTypeFilter();
         ImageTypeFilter chosen = null;
         if (persisted != null && !persisted.isEmpty()) {
             for (ImageTypeFilter f : typeCombo.getItems()) {
@@ -938,7 +938,7 @@ public final class ClassDistributionDialog {
         /**
          * String key that survives across sessions. Empty for "all types"
          * (matches the empty-string default of
-         * {@link CDPreferences#getLastImageTypeFilter()}).
+         * {@link ClassDistributionPreferences#getLastImageTypeFilter()}).
          */
         String persistKey() {
             return imageType == null ? "" : imageType.name();

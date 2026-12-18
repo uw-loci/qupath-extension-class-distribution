@@ -17,7 +17,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import qupath.ext.classdistribution.core.ContributionCalculator.ClassKey;
 import qupath.ext.classdistribution.core.ContributionCalculator.ClassSummary;
-import qupath.ext.classdistribution.preferences.CDPreferences;
+import qupath.ext.classdistribution.preferences.ClassDistributionPreferences;
 import qupath.lib.gui.QuPathGUI;
 import qupath.lib.projects.ProjectImageEntry;
 
@@ -68,7 +68,7 @@ public final class ProjectGridPane extends VBox {
         zoomLabel.setTooltip(new Tooltip(resources.getString("tooltip.gridZoom")));
 
         zoomSlider = new Slider(ZOOM_MIN, ZOOM_MAX,
-                clamp(CDPreferences.getGridThumbnailSize(), ZOOM_MIN, ZOOM_MAX));
+                clamp(ClassDistributionPreferences.getGridThumbnailSize(), ZOOM_MIN, ZOOM_MAX));
         zoomSlider.setShowTickMarks(true);
         zoomSlider.setMajorTickUnit(60);
         zoomSlider.setMinorTickCount(2);
@@ -112,7 +112,7 @@ public final class ProjectGridPane extends VBox {
                 return;
             }
             double v = clamp(newV.doubleValue(), ZOOM_MIN, ZOOM_MAX);
-            CDPreferences.setGridThumbnailSize(v);
+            ClassDistributionPreferences.setGridThumbnailSize(v);
             applyZoomToAllItems(v);
         });
     }

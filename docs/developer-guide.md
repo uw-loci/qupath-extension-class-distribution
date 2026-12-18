@@ -49,12 +49,12 @@ qupath.ext.classdistribution
     DetectionLabelCalculator       -- labeled-detection counting; multi-part split
     DetectionTrainingCache         -- per-image detection-training cache + poll
   preferences/
-    CDPreferences                  -- single-namespace PathPrefs
+    ClassDistributionPreferences                  -- single-namespace PathPrefs
 ```
 
 Both dialogs share `ChartPane`, `MiniChartPane`, `ProjectGridPane`,
 `AdvancedSection`, `DirtyBanner`, `HighlightEvaluator`, and
-`CDPreferences`. The annotation dialog uses `ContributionCalculator` +
+`ClassDistributionPreferences`. The annotation dialog uses `ContributionCalculator` +
 `ProjectAnnotationCache`; the detection dialog uses
 `DetectionLabelCalculator` + `DetectionTrainingCache`. Each dialog hosts
 three tabs (Project / Current image / All images); the Advanced
@@ -82,7 +82,7 @@ and hides the All images tab.
    gated-classifier extension's image-switch policy).
 5. On dialog close (`stage.setOnHidden`), every listener is detached, the
    singleton instance reference is cleared, and the dialog's last position
-   + size are persisted to `CDPreferences`.
+   + size are persisted to `ClassDistributionPreferences`.
 
 ### Highlight evaluation
 
@@ -172,7 +172,7 @@ the "Distance to annotations 2D" command's handling of the same flag.
   pattern is identical: attach in `configureStage()` after `stage.show()`,
   detach in `stage.setOnHidden(...)`, filter `event.isChanging()`.
 - **Preferences** use the single-namespace `PathPrefs` shape from
-  `qupath-extension-confusion-matrix/.../CMPreferences.java`. All keys
+  `qupath-extension-confusion-matrix/.../ConfusionMatrixPreferences.java`. All keys
   live under the `classdistribution.` prefix: the Advanced controls
   (polyline width, highlight ratio, both highlight colours, slice-labels,
   advanced-expanded, side-by-side, split-multi-part, grid thumbnail

@@ -14,7 +14,7 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
-import qupath.ext.classdistribution.preferences.CDPreferences;
+import qupath.ext.classdistribution.preferences.ClassDistributionPreferences;
 
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
@@ -26,7 +26,7 @@ import java.util.function.IntConsumer;
  * and a slice-labels CheckBox.
  *
  * <p>Owns its own preference bindings (read-on-construct, write-on-change)
- * via {@link CDPreferences}. Exposes typed listener hooks so the parent
+ * via {@link ClassDistributionPreferences}. Exposes typed listener hooks so the parent
  * {@link ClassDistributionDialog} can re-render or re-style the chart on
  * any control change without re-implementing the binding plumbing.
  *
@@ -73,7 +73,7 @@ public final class AdvancedSection extends TitledPane {
                            boolean showSplitMultiPart) {
         super(resources.getString("section.advanced"), null);
         setCollapsible(true);
-        setExpanded(CDPreferences.isAdvancedSectionExpanded());
+        setExpanded(ClassDistributionPreferences.isAdvancedSectionExpanded());
         setTooltip(new Tooltip(resources.getString("tooltip.advanced")));
 
         // Polyline width spinner
@@ -81,13 +81,13 @@ public final class AdvancedSection extends TitledPane {
         polylineWidthSpinner.setEditable(true);
         polylineWidthSpinner.setValueFactory(
                 new SpinnerValueFactory.IntegerSpinnerValueFactory(
-                        POLYLINE_MIN, POLYLINE_MAX, clampPolyline(CDPreferences.getPolylineWidthPx())));
+                        POLYLINE_MIN, POLYLINE_MAX, clampPolyline(ClassDistributionPreferences.getPolylineWidthPx())));
         polylineWidthSpinner.setPrefWidth(80);
         polylineWidthSpinner.setTooltip(new Tooltip(resources.getString("tooltip.polylineWidth")));
 
         // Highlight-ratio slider + numeric readout.
         thresholdSlider = new Slider(RATIO_MIN, RATIO_MAX,
-                clampRatio(CDPreferences.getHighlightRatio()));
+                clampRatio(ClassDistributionPreferences.getHighlightRatio()));
         thresholdSlider.setShowTickMarks(true);
         thresholdSlider.setShowTickLabels(true);
         thresholdSlider.setMajorTickUnit(2.0);
@@ -99,17 +99,17 @@ public final class AdvancedSection extends TitledPane {
         thresholdReadout.setMinWidth(46);
 
         // Colour pickers (defaults are Okabe-Ito blue / vermilion for
-        // colourblind safety; see CDPreferences for rationale).
-        overPicker = new ColorPicker(parseHex(CDPreferences.getOverColorHex(), Color.web("#0072B2")));
+        // colourblind safety; see ClassDistributionPreferences for rationale).
+        overPicker = new ColorPicker(parseHex(ClassDistributionPreferences.getOverColorHex(), Color.web("#0072B2")));
         overPicker.setTooltip(new Tooltip(resources.getString("tooltip.overColor")));
         overPicker.setPrefWidth(96);
-        underPicker = new ColorPicker(parseHex(CDPreferences.getUnderColorHex(), Color.web("#D55E00")));
+        underPicker = new ColorPicker(parseHex(ClassDistributionPreferences.getUnderColorHex(), Color.web("#D55E00")));
         underPicker.setTooltip(new Tooltip(resources.getString("tooltip.underColor")));
         underPicker.setPrefWidth(96);
 
         // Show-labels checkbox
         showLabelsCheck = new CheckBox(resources.getString("label.showSliceLabels"));
-        showLabelsCheck.setSelected(CDPreferences.isShowSliceLabels());
+        showLabelsCheck.setSelected(ClassDistributionPreferences.isShowSliceLabels());
         showLabelsCheck.setTooltip(new Tooltip(resources.getString("tooltip.showSliceLabels")));
         Label showLabelsHint = new Label("(" + resources.getString("label.showSliceLabelsHint") + ")");
         showLabelsHint.setStyle("-fx-text-fill: -fx-text-base-color; -fx-opacity: 0.7; -fx-font-size: 0.9em;");
@@ -118,7 +118,7 @@ public final class AdvancedSection extends TitledPane {
         // horizontal split. Useful on wide screens; the user will need to
         // resize the dialog to fit both charts comfortably.
         sideBySideCheck = new CheckBox(resources.getString("label.sideBySide"));
-        sideBySideCheck.setSelected(CDPreferences.isSideBySide());
+        sideBySideCheck.setSelected(ClassDistributionPreferences.isSideBySide());
         sideBySideCheck.setTooltip(new Tooltip(resources.getString("tooltip.sideBySide")));
 
         // Split-multi-part toggle: when enabled, a class like "CD4: CD8"
@@ -126,7 +126,7 @@ public final class AdvancedSection extends TitledPane {
         // QuPath "Distance to annotations 2D" command's flag and uses the
         // same PathClassTools.splitNames logic underneath.
         splitMultiPartCheck = new CheckBox(resources.getString("label.splitMultiPart"));
-        splitMultiPartCheck.setSelected(CDPreferences.isSplitMultiPart());
+        splitMultiPartCheck.setSelected(ClassDistributionPreferences.isSplitMultiPart());
         splitMultiPartCheck.setTooltip(new Tooltip(resources.getString("tooltip.splitMultiPart")));
 
         // Layout
@@ -182,47 +182,47 @@ public final class AdvancedSection extends TitledPane {
 
         setContent(grid);
 
-        // Persistence: write through to CDPreferences on every change.
+        // Persistence: write through to ClassDistributionPreferences on every change.
         polylineWidthSpinner.valueProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
-                CDPreferences.setPolylineWidthPx(clampPolyline(newV));
+                ClassDistributionPreferences.setPolylineWidthPx(clampPolyline(newV));
             }
         });
         thresholdSlider.valueProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
                 double clamped = clampRatio(newV.doubleValue());
-                CDPreferences.setHighlightRatio(clamped);
+                ClassDistributionPreferences.setHighlightRatio(clamped);
                 thresholdReadout.setText(formatRatio(clamped));
             }
         });
         overPicker.valueProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
-                CDPreferences.setOverColorHex(toHex(newV));
+                ClassDistributionPreferences.setOverColorHex(toHex(newV));
             }
         });
         underPicker.valueProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
-                CDPreferences.setUnderColorHex(toHex(newV));
+                ClassDistributionPreferences.setUnderColorHex(toHex(newV));
             }
         });
         showLabelsCheck.selectedProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
-                CDPreferences.setShowSliceLabels(newV);
+                ClassDistributionPreferences.setShowSliceLabels(newV);
             }
         });
         sideBySideCheck.selectedProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
-                CDPreferences.setSideBySide(newV);
+                ClassDistributionPreferences.setSideBySide(newV);
             }
         });
         splitMultiPartCheck.selectedProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
-                CDPreferences.setSplitMultiPart(newV);
+                ClassDistributionPreferences.setSplitMultiPart(newV);
             }
         });
         expandedProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
-                CDPreferences.setAdvancedSectionExpanded(newV);
+                ClassDistributionPreferences.setAdvancedSectionExpanded(newV);
             }
         });
     }

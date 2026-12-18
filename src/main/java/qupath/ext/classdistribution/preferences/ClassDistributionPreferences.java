@@ -12,7 +12,7 @@ import qupath.lib.gui.prefs.PathPrefs;
  * Manages persistent preferences for the Class Distribution extension.
  * <p>
  * Single-namespace {@code PathPrefs} class modelled directly on
- * {@code qupath-extension-confusion-matrix}'s {@code CMPreferences}
+ * {@code qupath-extension-confusion-matrix}'s {@code ConfusionMatrixPreferences}
  * (see Phase 1 design document, section 1, "Reference-extension code lifts").
  * Eleven keys total; see {@code 02_design.ui-ux-draft.md} section 4 for
  * the canonical table.
@@ -22,9 +22,9 @@ import qupath.lib.gui.prefs.PathPrefs;
  *
  * @author Mike Nelson
  */
-public final class CDPreferences {
+public final class ClassDistributionPreferences {
 
-    private static final Logger logger = LoggerFactory.getLogger(CDPreferences.class);
+    private static final Logger logger = LoggerFactory.getLogger(ClassDistributionPreferences.class);
 
     private static final String PREFIX = "classdistribution.";
 
@@ -69,7 +69,7 @@ public final class CDPreferences {
     private static DoubleProperty dialogWidthProperty;
     private static DoubleProperty dialogHeightProperty;
 
-    private CDPreferences() {
+    private ClassDistributionPreferences() {
         // Utility class - prevent instantiation
     }
 

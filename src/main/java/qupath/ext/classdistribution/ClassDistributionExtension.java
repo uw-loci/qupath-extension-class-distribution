@@ -4,7 +4,7 @@ import javafx.application.Platform;
 import javafx.scene.control.MenuItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import qupath.ext.classdistribution.preferences.CDPreferences;
+import qupath.ext.classdistribution.preferences.ClassDistributionPreferences;
 import qupath.ext.classdistribution.ui.ClassDistributionDialog;
 import qupath.ext.classdistribution.ui.DetectionTrainingDialog;
 import qupath.lib.common.Version;
@@ -65,7 +65,7 @@ public class ClassDistributionExtension implements QuPathExtension, GitHubProjec
     public void installExtension(QuPathGUI qupath) {
         logger.info("Installing extension: {}", EXTENSION_NAME);
 
-        CDPreferences.installPreferences();
+        ClassDistributionPreferences.installPreferences();
 
         Platform.runLater(() -> addMenuItems(qupath));
     }

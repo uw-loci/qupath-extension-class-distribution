@@ -39,7 +39,7 @@ import qupath.ext.classdistribution.core.DetectionLabelCalculator;
 import qupath.ext.classdistribution.core.DetectionTrainingCache;
 import qupath.ext.classdistribution.core.DetectionTrainingCache.FilterSummary;
 import qupath.ext.classdistribution.core.HighlightEvaluator;
-import qupath.ext.classdistribution.preferences.CDPreferences;
+import qupath.ext.classdistribution.preferences.ClassDistributionPreferences;
 import qupath.fx.dialogs.Dialogs;
 import qupath.lib.gui.QuPathGUI;
 import qupath.lib.images.ImageData;
@@ -206,7 +206,7 @@ public final class DetectionTrainingDialog {
         currentImageTabContent = buildCurrentImageTabContent();
 
         centreWrap.setPadding(new Insets(0, 12, 0, 12));
-        applyDisplayMode(CDPreferences.isSideBySide());
+        applyDisplayMode(ClassDistributionPreferences.isSideBySide());
         root.setCenter(centreWrap);
 
         VBox bottom = new VBox(8);
@@ -225,8 +225,8 @@ public final class DetectionTrainingDialog {
         stage.setMinWidth(420);
         stage.setMinHeight(480);
 
-        double width = clampDimension(CDPreferences.getDialogWidth(), 420.0, 2400.0, 520.0);
-        double height = clampDimension(CDPreferences.getDialogHeight(), 480.0, 1800.0, 620.0);
+        double width = clampDimension(ClassDistributionPreferences.getDialogWidth(), 420.0, 2400.0, 520.0);
+        double height = clampDimension(ClassDistributionPreferences.getDialogHeight(), 480.0, 1800.0, 620.0);
         stage.setWidth(width);
         stage.setHeight(height);
         applyPersistedPosition();
@@ -261,7 +261,7 @@ public final class DetectionTrainingDialog {
             if (newV == null) {
                 return;
             }
-            CDPreferences.setLastImageTypeFilter(newV.persistKey());
+            ClassDistributionPreferences.setLastImageTypeFilter(newV.persistKey());
             renderProjectChart();
         });
 
@@ -333,8 +333,8 @@ public final class DetectionTrainingDialog {
     }
 
     private void applyPersistedPosition() {
-        double x = CDPreferences.getDialogX();
-        double y = CDPreferences.getDialogY();
+        double x = ClassDistributionPreferences.getDialogX();
+        double y = ClassDistributionPreferences.getDialogY();
         if (Double.isNaN(x) || Double.isNaN(y)) {
             return;
         }
@@ -492,10 +492,10 @@ public final class DetectionTrainingDialog {
             qupath.projectProperty().removeListener(projectListener);
             projectListener = null;
         }
-        CDPreferences.setDialogX(stage.getX());
-        CDPreferences.setDialogY(stage.getY());
-        CDPreferences.setDialogWidth(stage.getWidth());
-        CDPreferences.setDialogHeight(stage.getHeight());
+        ClassDistributionPreferences.setDialogX(stage.getX());
+        ClassDistributionPreferences.setDialogY(stage.getY());
+        ClassDistributionPreferences.setDialogWidth(stage.getWidth());
+        ClassDistributionPreferences.setDialogHeight(stage.getHeight());
         if (INSTANCE == this) {
             INSTANCE = null;
         }
@@ -842,7 +842,7 @@ public final class DetectionTrainingDialog {
     }
 
     private void initialiseFilter() {
-        String persisted = CDPreferences.getLastImageTypeFilter();
+        String persisted = ClassDistributionPreferences.getLastImageTypeFilter();
         ClassDistributionDialog.ImageTypeFilter chosen = null;
         if (persisted != null && !persisted.isEmpty()) {
             for (var f : typeCombo.getItems()) {
