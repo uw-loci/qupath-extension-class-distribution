@@ -144,6 +144,7 @@ public final class DetectionTrainingDialog {
 
     private final BooleanProperty pollInProgress = new SimpleBooleanProperty(false);
     private Task<Void> currentTask;
+    private final PollGate pollGate = new PollGate();
 
     private DetectionTrainingDialog(QuPathGUI qupath) {
         this.qupath = qupath;
@@ -466,6 +467,11 @@ public final class DetectionTrainingDialog {
     }
 
     private void handleHidden() {
+        // Stop a running poll; nothing is restarted for a closed window.
+        pollGate.reset();
+        if (currentTask != null) {
+            currentTask.cancel();
+        }
         liveUpdateDebounce.stop();
         // Bump the generation so an in-flight aggregate discards its result
         // instead of touching controls on a closed dialog.
@@ -514,11 +520,16 @@ public final class DetectionTrainingDialog {
     }
 
     private void startProjectPoll() {
-        if (pollInProgress.get()) {
+        if (!pollGate.requestStart()) {
+            // A poll of another project is running: stop it; finishPoll starts the new one.
+            if (currentTask != null) {
+                currentTask.cancel();
+            }
             return;
         }
         Project<BufferedImage> project = qupath.getProject();
         if (project == null) {
+            pollGate.reset();
             return;
         }
         pollInProgress.set(true);
@@ -560,7 +571,9 @@ public final class DetectionTrainingDialog {
             renderChart();
         });
         task.setOnCancelled(e -> {
-            finishPoll(false);
+            if (finishPoll(false)) {
+                return;
+            }
             repollButton.setText(resources.getString("label.repollCancelled"));
             scheduleLiveUpdate();
             renderChart();
@@ -584,7 +597,18 @@ public final class DetectionTrainingDialog {
         t.start();
     }
 
-    private void finishPoll(boolean ok) {
+    /**
+     * Returns the window to idle after a poll, and starts the poll that was asked for while
+     * it ran (a project switch).
+     *
+     * @param ok whether the poll ran to its end
+     * @return true when a new poll is about to start
+     */
+    private boolean finishPoll(boolean ok) {
+        boolean restart = pollGate.finished() && stage.isShowing();
+        if (restart) {
+            Platform.runLater(this::startProjectPoll);
+        }
         pollInProgress.set(false);
         currentTask = null;
         repollButton.setText(resources.getString("label.repollProject"));
@@ -594,6 +618,7 @@ public final class DetectionTrainingDialog {
         pollProgress.setManaged(false);
         chartPane.setBusy(false);
         rebuildTypeComboItems();
+        return restart;
     }
 
     // ------------------------------------------------------------------

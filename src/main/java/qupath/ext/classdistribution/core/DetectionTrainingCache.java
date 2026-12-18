@@ -222,6 +222,10 @@ public final class DetectionTrainingCache {
                             result.perClass(),
                             result.distinctLabeledDetections(),
                             result.trainingAnnotationCount());
+                    // A poll canceled during this read may already have been replaced by a new one
+                    if (isCancelled(cancelled)) {
+                        break;
+                    }
                     rows.put(entry, row);
                 }
             } catch (Exception e) {
